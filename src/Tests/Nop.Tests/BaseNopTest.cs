@@ -570,6 +570,7 @@ public partial class BaseNopTest
 
         //catalog reads
         services.AddTransient<IProductTagReadContract, ProductTagReadContract>();
+        services.AddTransient<IManufacturerReadContract, ManufacturerReadContract>();
 
         _serviceProvider = services.BuildServiceProvider();
 

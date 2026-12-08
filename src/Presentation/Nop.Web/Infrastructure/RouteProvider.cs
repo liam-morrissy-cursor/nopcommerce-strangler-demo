@@ -586,6 +586,10 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: "api/catalog/product-tags",
             defaults: new { controller = "Catalog", action = "GetProductTags" });
 
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.GET_MANUFACTURERS,
+            pattern: "api/catalog/manufacturers",
+            defaults: new { controller = "Catalog", action = "GetManufacturers" });
+
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.SEARCH_PRODUCTS,
             pattern: "product/search",
             defaults: new { controller = "Catalog", action = "SearchProducts" });

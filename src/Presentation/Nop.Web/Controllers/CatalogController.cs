@@ -39,6 +39,7 @@ public partial class CatalogController : BasePublicController
     protected readonly IFilterLevelValueService _filterLevelValueService;
     protected readonly IGenericAttributeService _genericAttributeService;
     protected readonly ILocalizationService _localizationService;
+    protected readonly IManufacturerReadContract _manufacturerReadContract;
     protected readonly IManufacturerService _manufacturerService;
     protected readonly INopUrlHelper _nopUrlHelper;
     protected readonly IPermissionService _permissionService;
@@ -69,6 +70,7 @@ public partial class CatalogController : BasePublicController
         IFilterLevelValueService filterLevelValueService,
         IGenericAttributeService genericAttributeService,
         ILocalizationService localizationService,
+        IManufacturerReadContract manufacturerReadContract,
         IManufacturerService manufacturerService,
         INopUrlHelper nopUrlHelper,
         IPermissionService permissionService,
@@ -95,6 +97,7 @@ public partial class CatalogController : BasePublicController
         _filterLevelValueService = filterLevelValueService;
         _genericAttributeService = genericAttributeService;
         _localizationService = localizationService;
+        _manufacturerReadContract = manufacturerReadContract;
         _manufacturerService = manufacturerService;
         _nopUrlHelper = nopUrlHelper;
         _permissionService = permissionService;
@@ -201,6 +204,16 @@ public partial class CatalogController : BasePublicController
         var model = await _catalogModelFactory.PrepareManufacturerAllModelsAsync();
 
         return View(model);
+    }
+
+    [HttpGet]
+    [CheckLanguageSeoCode(ignore: true)]
+    public virtual async Task<IActionResult> GetManufacturers()
+    {
+        var result = await _manufacturerReadContract.GetManufacturersAsync();
+        Response.Headers["X-Catalog-Reads-Backend"] = result.Backend.ToString().ToLowerInvariant();
+
+        return Json(result.Items);
     }
 
     #endregion

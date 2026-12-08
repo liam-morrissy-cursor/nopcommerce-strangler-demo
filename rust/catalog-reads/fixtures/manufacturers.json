@@ -1,0 +1,478 @@
+{
+  "scenarios": [
+    {
+      "name": "store mapping, ACL, deleted and unpublished manufacturers, and display order",
+      "dataset": {
+        "stores": [{"id": 1, "current": true}, {"id": 2}],
+        "roles": [{"id": 2, "systemName": "Registered"}, {"id": 3, "systemName": "Guests"}],
+        "languages": [{"id": 1, "name": "English", "culture": "en-US", "default": true, "published": true}],
+        "manufacturers": [
+          {
+            "id": 101,
+            "name": "Acme",
+            "description": "Acme description",
+            "metaKeywords": "acme,tools",
+            "metaDescription": "Acme meta",
+            "metaTitle": "Acme title",
+            "seName": "acme",
+            "pictureId": 11,
+            "displayOrder": 2,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": []
+          },
+          {
+            "id": 102,
+            "name": "Beacon",
+            "description": "Beacon description",
+            "metaKeywords": null,
+            "metaDescription": null,
+            "metaTitle": null,
+            "seName": "beacon",
+            "pictureId": 12,
+            "displayOrder": 1,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": true,
+            "aclRoleIds": [2],
+            "localized": []
+          },
+          {
+            "id": 103,
+            "name": "Cobalt",
+            "description": "Other store only",
+            "metaKeywords": null,
+            "metaDescription": null,
+            "metaTitle": null,
+            "seName": "cobalt",
+            "pictureId": 13,
+            "displayOrder": 1,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": true,
+            "limitedToStoreIds": [2],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": []
+          },
+          {
+            "id": 104,
+            "name": "Delta",
+            "description": "Current store",
+            "metaKeywords": "delta",
+            "metaDescription": "Delta meta",
+            "metaTitle": "Delta title",
+            "seName": "delta",
+            "pictureId": 0,
+            "displayOrder": 1,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": true,
+            "limitedToStoreIds": [1],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": []
+          },
+          {
+            "id": 105,
+            "name": "Epsilon",
+            "description": "Deleted",
+            "metaKeywords": null,
+            "metaDescription": null,
+            "metaTitle": null,
+            "seName": "epsilon",
+            "pictureId": 15,
+            "displayOrder": 0,
+            "published": true,
+            "deleted": true,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": []
+          },
+          {
+            "id": 106,
+            "name": "Foxtrot",
+            "description": "Unpublished",
+            "metaKeywords": null,
+            "metaDescription": null,
+            "metaTitle": null,
+            "seName": "foxtrot",
+            "pictureId": 16,
+            "displayOrder": 0,
+            "published": false,
+            "deleted": false,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": []
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "guest misses the role-limited manufacturer, the other store's manufacturer, and deleted or unpublished manufacturers",
+          "request": {"storeId": 1, "roleIds": [3], "ignoreAcl": false, "languageId": 1},
+          "expected": [
+            {
+              "id": 104,
+              "name": "Delta",
+              "description": "Current store",
+              "metaKeywords": "delta",
+              "metaDescription": "Delta meta",
+              "metaTitle": "Delta title",
+              "seName": "delta",
+              "pictureId": 0
+            },
+            {
+              "id": 101,
+              "name": "Acme",
+              "description": "Acme description",
+              "metaKeywords": "acme,tools",
+              "metaDescription": "Acme meta",
+              "metaTitle": "Acme title",
+              "seName": "acme",
+              "pictureId": 11
+            }
+          ]
+        },
+        {
+          "name": "registered customer sees the role-limited manufacturer ordered by DisplayOrder then Id",
+          "request": {"storeId": 1, "roleIds": [2], "ignoreAcl": false, "languageId": 1},
+          "expected": [
+            {
+              "id": 102,
+              "name": "Beacon",
+              "description": "Beacon description",
+              "metaKeywords": null,
+              "metaDescription": null,
+              "metaTitle": null,
+              "seName": "beacon",
+              "pictureId": 12
+            },
+            {
+              "id": 104,
+              "name": "Delta",
+              "description": "Current store",
+              "metaKeywords": "delta",
+              "metaDescription": "Delta meta",
+              "metaTitle": "Delta title",
+              "seName": "delta",
+              "pictureId": 0
+            },
+            {
+              "id": 101,
+              "name": "Acme",
+              "description": "Acme description",
+              "metaKeywords": "acme,tools",
+              "metaDescription": "Acme meta",
+              "metaTitle": "Acme title",
+              "seName": "acme",
+              "pictureId": 11
+            }
+          ]
+        },
+        {
+          "name": "ignoreAcl shows the role-limited manufacturer to a guest",
+          "request": {"storeId": 1, "roleIds": [3], "ignoreAcl": true, "languageId": 1},
+          "expected": [
+            {
+              "id": 102,
+              "name": "Beacon",
+              "description": "Beacon description",
+              "metaKeywords": null,
+              "metaDescription": null,
+              "metaTitle": null,
+              "seName": "beacon",
+              "pictureId": 12
+            },
+            {
+              "id": 104,
+              "name": "Delta",
+              "description": "Current store",
+              "metaKeywords": "delta",
+              "metaDescription": "Delta meta",
+              "metaTitle": "Delta title",
+              "seName": "delta",
+              "pictureId": 0
+            },
+            {
+              "id": 101,
+              "name": "Acme",
+              "description": "Acme description",
+              "metaKeywords": "acme,tools",
+              "metaDescription": "Acme meta",
+              "metaTitle": "Acme title",
+              "seName": "acme",
+              "pictureId": 11
+            }
+          ]
+        },
+        {
+          "name": "storeId 0 skips the store filter but keeps ACL",
+          "request": {"storeId": 0, "roleIds": [3], "ignoreAcl": false, "languageId": 1},
+          "expected": [
+            {
+              "id": 103,
+              "name": "Cobalt",
+              "description": "Other store only",
+              "metaKeywords": null,
+              "metaDescription": null,
+              "metaTitle": null,
+              "seName": "cobalt",
+              "pictureId": 13
+            },
+            {
+              "id": 104,
+              "name": "Delta",
+              "description": "Current store",
+              "metaKeywords": "delta",
+              "metaDescription": "Delta meta",
+              "metaTitle": "Delta title",
+              "seName": "delta",
+              "pictureId": 0
+            },
+            {
+              "id": 101,
+              "name": "Acme",
+              "description": "Acme description",
+              "metaKeywords": "acme,tools",
+              "metaDescription": "Acme meta",
+              "metaTitle": "Acme title",
+              "seName": "acme",
+              "pictureId": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "second published language",
+      "dataset": {
+        "stores": [{"id": 1, "current": true}],
+        "roles": [{"id": 3, "systemName": "Guests"}],
+        "languages": [
+          {"id": 1, "name": "English", "culture": "en-US", "default": true, "published": true},
+          {"id": 2, "name": "French", "culture": "fr-FR", "default": false, "published": true}
+        ],
+        "manufacturers": [
+          {
+            "id": 111,
+            "name": "North",
+            "description": "North desc",
+            "metaKeywords": "north",
+            "metaDescription": "North meta",
+            "metaTitle": "North title",
+            "seName": "north",
+            "pictureId": 21,
+            "displayOrder": 1,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": [
+              {
+                "languageId": 2,
+                "name": "Nord",
+                "description": "Desc nord",
+                "metaKeywords": "nord",
+                "metaDescription": "Meta nord",
+                "metaTitle": "Titre nord",
+                "seName": "nord"
+              }
+            ]
+          },
+          {
+            "id": 112,
+            "name": "South",
+            "description": "South desc",
+            "metaKeywords": "south",
+            "metaDescription": "South meta",
+            "metaTitle": "South title",
+            "seName": "south",
+            "pictureId": 22,
+            "displayOrder": 2,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": [
+              {
+                "languageId": 2,
+                "name": "Sud"
+              }
+            ]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "French returns localized fields and falls back per field",
+          "request": {"storeId": 1, "roleIds": [3], "ignoreAcl": false, "languageId": 2},
+          "expected": [
+            {
+              "id": 111,
+              "name": "Nord",
+              "description": "Desc nord",
+              "metaKeywords": "nord",
+              "metaDescription": "Meta nord",
+              "metaTitle": "Titre nord",
+              "seName": "nord",
+              "pictureId": 21
+            },
+            {
+              "id": 112,
+              "name": "Sud",
+              "description": "South desc",
+              "metaKeywords": "south",
+              "metaDescription": "South meta",
+              "metaTitle": "South title",
+              "seName": "south",
+              "pictureId": 22
+            }
+          ]
+        },
+        {
+          "name": "English with two published languages uses default fields",
+          "request": {"storeId": 1, "roleIds": [3], "ignoreAcl": false, "languageId": 1},
+          "expected": [
+            {
+              "id": 111,
+              "name": "North",
+              "description": "North desc",
+              "metaKeywords": "north",
+              "metaDescription": "North meta",
+              "metaTitle": "North title",
+              "seName": "north",
+              "pictureId": 21
+            },
+            {
+              "id": 112,
+              "name": "South",
+              "description": "South desc",
+              "metaKeywords": "south",
+              "metaDescription": "South meta",
+              "metaTitle": "South title",
+              "seName": "south",
+              "pictureId": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "single published language",
+      "dataset": {
+        "stores": [{"id": 1, "current": true}],
+        "roles": [{"id": 3, "systemName": "Guests"}],
+        "languages": [
+          {"id": 1, "name": "English", "culture": "en-US", "default": true, "published": true},
+          {"id": 2, "name": "French", "culture": "fr-FR", "default": false, "published": false}
+        ],
+        "manufacturers": [
+          {
+            "id": 121,
+            "name": "West",
+            "description": "West desc",
+            "metaKeywords": null,
+            "metaDescription": null,
+            "metaTitle": null,
+            "seName": "west",
+            "pictureId": 31,
+            "displayOrder": 1,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": false,
+            "limitedToStoreIds": [],
+            "subjectToAcl": false,
+            "aclRoleIds": [],
+            "localized": [
+              {
+                "languageId": 1,
+                "name": "Occident",
+                "description": "Occident desc",
+                "seName": "occident"
+              }
+            ]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "only one published language ignores localized properties and slugs",
+          "request": {"storeId": 1, "roleIds": [3], "ignoreAcl": false, "languageId": 1},
+          "expected": [
+            {
+              "id": 121,
+              "name": "West",
+              "description": "West desc",
+              "metaKeywords": null,
+              "metaDescription": null,
+              "metaTitle": null,
+              "seName": "west",
+              "pictureId": 31
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no manufacturer ACL or store mapping rows",
+      "dataset": {
+        "stores": [{"id": 1, "current": true}],
+        "roles": [{"id": 3, "systemName": "Guests"}],
+        "languages": [{"id": 1, "name": "English", "culture": "en-US", "default": true, "published": true}],
+        "manufacturers": [
+          {
+            "id": 131,
+            "name": "Zenith",
+            "description": null,
+            "metaKeywords": null,
+            "metaDescription": null,
+            "metaTitle": null,
+            "seName": "zenith",
+            "pictureId": 41,
+            "displayOrder": 1,
+            "published": true,
+            "deleted": false,
+            "limitedToStores": true,
+            "limitedToStoreIds": [],
+            "subjectToAcl": true,
+            "aclRoleIds": [],
+            "localized": []
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "a manufacturer with SubjectToAcl and LimitedToStores is still returned when no manufacturer has ACL or store rows",
+          "request": {"storeId": 1, "roleIds": [3], "ignoreAcl": false, "languageId": 1},
+          "expected": [
+            {
+              "id": 131,
+              "name": "Zenith",
+              "description": null,
+              "metaKeywords": null,
+              "metaDescription": null,
+              "metaTitle": null,
+              "seName": "zenith",
+              "pictureId": 41
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

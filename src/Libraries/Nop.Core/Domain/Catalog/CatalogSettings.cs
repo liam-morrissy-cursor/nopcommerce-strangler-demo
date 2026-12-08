@@ -627,6 +627,11 @@ public partial class CatalogSettings : ISettings
     public bool ProductTagsRust { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether manufacturer directory reads are served from the catalog reads service
+    /// </summary>
+    public bool ManufacturersRust { get; set; }
+
+    /// <summary>
     /// Gets or sets the base URL of the catalog reads service (e.g. http://127.0.0.1:5080)
     /// </summary>
     public string CatalogReadsServiceUrl { get; set; }

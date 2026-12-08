@@ -1,3 +1,4 @@
+pub mod manufacturers;
 pub mod product_tags;
 
 use std::collections::HashMap;
@@ -12,6 +13,7 @@ use axum::{Json, Router};
 use sqlx::any::{install_default_drivers, AnyPoolOptions};
 use sqlx::{AnyPool, Executor};
 
+use crate::manufacturers::{read_manufacturers, ManufacturersRequest};
 use crate::product_tags::{read_product_tags, ProductTagsRequest};
 
 /// Opens a pool whose every connection refuses writes, as a second guard next to the read-only login.
@@ -36,6 +38,7 @@ pub async fn connect_read_only(database_url: &str) -> Result<AnyPool, sqlx::Erro
 pub fn router(pool: AnyPool) -> Router {
     Router::new()
         .route("/api/catalog/product-tags", get(product_tags))
+        .route("/api/catalog/manufacturers", get(manufacturers))
         .layer(middleware::from_fn(log_request))
         .with_state(pool)
 }
@@ -58,6 +61,26 @@ async fn product_tags(State(pool): State<AnyPool>, Query(params): Query<HashMap<
         }
         Err(error) => {
             eprintln!("product tags read failed: {error}");
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        }
+    }
+}
+
+async fn manufacturers(State(pool): State<AnyPool>, Query(params): Query<HashMap<String, String>>) -> Response {
+    let request = match ManufacturersRequest::from_query(&params) {
+        Ok(request) => request,
+        Err(message) => return (StatusCode::BAD_REQUEST, message).into_response(),
+    };
+
+    match read_manufacturers(&pool, &request).await {
+        Ok(items) => {
+            let count = ItemCount(items.len());
+            let mut response = Json(items).into_response();
+            response.extensions_mut().insert(count);
+            response
+        }
+        Err(error) => {
+            eprintln!("manufacturers read failed: {error}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }

@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <None Include="..\..\..\rust\catalog-reads\fixtures\product_tags.json" Link="fixtures\product_tags.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\rust\catalog-reads\fixtures\manufacturers.json" Link="fixtures\manufacturers.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -118,6 +118,7 @@ public partial class NopStartup : INopStartup
         //catalog reads
         services.AddHttpClient<CatalogReadsHttpClient>();
         services.AddScoped<IProductTagReadContract, ProductTagReadContract>();
+        services.AddScoped<IManufacturerReadContract, ManufacturerReadContract>();
     }
 
     /// <summary>

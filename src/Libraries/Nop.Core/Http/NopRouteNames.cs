@@ -701,6 +701,7 @@ public static partial class NopRouteNames
         /// Gets the product tags API route name
         /// </summary>
         public const string GET_PRODUCT_TAGS = "GetProductTags";
+        public const string GET_MANUFACTURERS = "GetManufacturers";
 
         /// <summary>
         /// Gets the search products route name
