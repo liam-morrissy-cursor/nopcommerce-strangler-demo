@@ -43,6 +43,7 @@ public class PunchOutController : Controller
     #region Methods
 
     [HttpPost("setup")]
+    [RequestSizeLimit(PunchOutDefaults.MaxSetupRequestBodyBytes)]
     public async Task<IActionResult> Setup()
     {
         if (!_punchOutSettings.IsActive)
@@ -56,9 +57,31 @@ public class PunchOutController : Controller
             return Content(response, "text/xml", Encoding.UTF8);
         }
 
+        if (Request.ContentLength.HasValue && Request.ContentLength.Value > PunchOutDefaults.MaxSetupRequestBodyBytes)
+        {
+            var tooLarge = PunchOutXmlBuilder.BuildErrorResponse(new PunchOutErrorResponse
+            {
+                StatusCode = "400",
+                StatusText = "Bad Request",
+                ErrorMessage = "Request body exceeds the maximum allowed size."
+            });
+            return Content(tooLarge, "text/xml", Encoding.UTF8);
+        }
+
         string rawXml;
-        using (var reader = new StreamReader(Request.Body))
+        using (var reader = new StreamReader(Request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 1024, leaveOpen: true))
             rawXml = await reader.ReadToEndAsync();
+
+        if (rawXml.Length > PunchOutDefaults.MaxSetupRequestBodyBytes)
+        {
+            var tooLarge = PunchOutXmlBuilder.BuildErrorResponse(new PunchOutErrorResponse
+            {
+                StatusCode = "400",
+                StatusText = "Bad Request",
+                ErrorMessage = "Request body exceeds the maximum allowed size."
+            });
+            return Content(tooLarge, "text/xml", Encoding.UTF8);
+        }
 
         // parse PunchOutSetupRequest and create session
         var responseXml = await _punchOutService.HandleSetupRequestAsync(rawXml, HttpContext);

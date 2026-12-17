@@ -78,4 +78,19 @@ public class PunchOutDefaults
     /// Customer attribute key for storing session
     /// </summary>
     public static string PunchOutSessionAttribute => "PunchOutSession";
+
+    /// <summary>
+    /// Maximum allowed request body size (bytes) for anonymous PunchOut setup
+    /// </summary>
+    public const long MaxSetupRequestBodyBytes = 1_048_576;
+
+    /// <summary>
+    /// Maximum characters allowed from XML entity expansion when parsing PunchOut cXML
+    /// </summary>
+    public const long MaxXmlCharactersFromEntities = 1_000_000;
+
+    /// <summary>
+    /// Maximum characters allowed in a PunchOut cXML document
+    /// </summary>
+    public const long MaxXmlCharactersInDocument = 1_000_000;
 }

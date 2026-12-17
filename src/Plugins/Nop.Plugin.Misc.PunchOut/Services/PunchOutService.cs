@@ -331,11 +331,15 @@ public class PunchOutService
     /// </returns>
     public async Task<string> HandleSetupRequestAsync(string xml, HttpContext httpContext)
     {
-        var request = PunchOutXmlBuilder.ParseSetupRequest(xml);
+        PunchOutSetupRequest request = null;
         var sessionId = GenerateSecureToken(PunchOutDefaults.TokenLength);
 
         try
         {
+            // Parse inside try/catch so malicious/invalid XML (entity expansion, oversized docs)
+            // returns a cXML 400 response instead of an unhandled exception.
+            request = PunchOutXmlBuilder.ParseSetupRequest(xml);
+
             // inbound log
             await _punchOutLogService.LogAsync(new PunchOutLog
             {
@@ -433,7 +437,7 @@ public class PunchOutService
             await _punchOutLogService.LogAsync(new PunchOutLog
             {
                 SessionId = sessionId,
-                PayloadId = request.PayloadId,
+                PayloadId = request?.PayloadId,
                 MessageTypeId = (int)PunchOutMessageType.SetupRequest,
                 DirectionId = (int)PunchOutDirection.Inbound,
                 RawXml = xml,
