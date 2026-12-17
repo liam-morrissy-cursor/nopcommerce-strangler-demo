@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Nop.Core.Http.Extensions;
 using Nop.Services.Media;
+using Nop.Services.Security;
+using Nop.Web.Framework.Mvc.Filters;
 
 namespace Nop.Web.Areas.Admin.Controllers;
 
@@ -24,13 +26,9 @@ public partial class PictureController : BaseAdminController
     #region Methods
 
     [HttpPost]
-    //do not validate request token (XSRF)
-    [IgnoreAntiforgeryToken]
+    [CheckPermission(StandardPermission.System.UPLOAD_PICTURES, CheckPermissionAttribute.CheckPermissionResultType.Json)]
     public virtual async Task<IActionResult> AsyncUpload()
     {
-        //if (!await _permissionService.Authorize(StandardPermission.UploadPictures))
-        //    return Json(new { success = false, error = "You do not have required permissions" }, "text/plain");
-
         var httpPostedFile = await Request.GetFirstOrDefaultFileAsync();
         if (httpPostedFile == null)
             return Json(new { success = false, message = "No file uploaded" });

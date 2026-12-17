@@ -20494,6 +20494,9 @@
   <LocaleResource Name="Security.Permission.System.HtmlEditor.ManagePictures">
     <Value>Admin area. HTML Editor. Manage pictures</Value>
   </LocaleResource>
+  <LocaleResource Name="Security.Permission.System.UploadPictures">
+    <Value>Admin area. Upload Pictures</Value>
+  </LocaleResource>
   <LocaleResource Name="Security.Permission.System.ManageAppSettings">
     <Value>Admin area. App Settings. Manage</Value>
   </LocaleResource>

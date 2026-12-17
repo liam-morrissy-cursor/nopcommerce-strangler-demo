@@ -92,6 +92,12 @@
                 const formData = new FormData();
                 formData.append(fieldName, file, file.name);
 
+                // CSRF (XSRF) security — required now that AsyncUpload validates antiforgery
+                const tokenInput = $('input[name=__RequestVerificationToken]');
+                if (tokenInput.length) {
+                    formData.append('__RequestVerificationToken', tokenInput.val());
+                }
+
                 const request = new XMLHttpRequest();
                 request.open('POST', '@Url.Content("~/Admin/Picture/AsyncUpload")');
 
@@ -113,7 +119,7 @@
                         $imageEl.attr("src", response.imageUrl);
                         $modelEl.val(response.pictureId);
                     } else {
-                        error(response.message || commonError);
+                        error(response.message || response.error || commonError);
                     }
                 };
 

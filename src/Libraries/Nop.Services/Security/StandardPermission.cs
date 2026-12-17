@@ -135,6 +135,7 @@ public partial class StandardPermission
         public const string MANAGE_MESSAGE_QUEUE = $"{nameof(System)}.ManageMessageQueue";
         public const string MANAGE_MAINTENANCE = $"{nameof(System)}.ManageMaintenance";
         public const string HTML_EDITOR_MANAGE_PICTURES = $"{nameof(System)}.HtmlEditor.ManagePictures";
+        public const string UPLOAD_PICTURES = $"{nameof(System)}.UploadPictures";
         public const string MANAGE_SCHEDULE_TASKS = $"{nameof(System)}.ManageScheduleTasks";
         public const string MANAGE_APP_SETTINGS = $"{nameof(System)}.ManageAppSettings";
     }
