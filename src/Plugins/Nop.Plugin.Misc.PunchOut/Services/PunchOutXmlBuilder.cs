@@ -14,13 +14,17 @@ public static class PunchOutXmlBuilder
 {
     private static XmlReaderSettings CreateSecureSettings()
     {
+        // Ignore tolerates a standard cXML DOCTYPE SYSTEM line without processing the DTD
+        // (entity expansion / billion-laughs). Prefer this over Prohibit so valid procurement
+        // payloads with <!DOCTYPE cXML SYSTEM "..."> still parse. XmlResolver stays null (no XXE).
         return new XmlReaderSettings
         {
-            DtdProcessing = DtdProcessing.Parse,
+            DtdProcessing = DtdProcessing.Ignore,
             XmlResolver = null,
             IgnoreComments = true,
             IgnoreWhitespace = true,
-            MaxCharactersFromEntities = 0
+            MaxCharactersFromEntities = PunchOutDefaults.MaxXmlCharactersFromEntities,
+            MaxCharactersInDocument = PunchOutDefaults.MaxXmlCharactersInDocument
         };
     }
 
