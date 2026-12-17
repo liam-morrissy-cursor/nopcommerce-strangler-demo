@@ -225,6 +225,7 @@ public partial class NopStartup : INopStartup
         services.AddScoped<IDateTimeHelper, DateTimeHelper>();
         services.AddScoped<INopHtmlHelper, NopHtmlHelper>();
         services.AddScoped<IScheduleTaskService, ScheduleTaskService>();
+        services.AddScoped<IScheduleTaskAuthService, ScheduleTaskAuthService>();
         services.AddScoped<IExportManager, ExportManager>();
         services.AddScoped<IImportManager, ImportManager>();
         services.AddScoped<IPdfService, PdfService>();

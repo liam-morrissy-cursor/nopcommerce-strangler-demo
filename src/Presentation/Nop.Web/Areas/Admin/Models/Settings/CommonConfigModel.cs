@@ -30,6 +30,10 @@ public partial record CommonConfigModel : BaseNopModel, IConfigModel
     [UIHint("Int32Nullable")]
     public int? ScheduleTaskRunTimeout { get; set; }
 
+    [NopResourceDisplayName("Admin.Configuration.AppSettings.Common.ScheduleTaskAuthToken")]
+    [DataType(DataType.Password)]
+    public string ScheduleTaskAuthToken { get; set; }
+
     [NopResourceDisplayName("Admin.Configuration.AppSettings.Common.StaticFilesCacheControl")]
     public string StaticFilesCacheControl { get; set; }
 

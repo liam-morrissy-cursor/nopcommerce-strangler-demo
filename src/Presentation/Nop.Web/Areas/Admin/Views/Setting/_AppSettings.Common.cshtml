@@ -57,6 +57,15 @@
     </div>
     <div class="form-group row">
         <div class="col-md-3">
+            <nop-label asp-for="CommonConfigModel.ScheduleTaskAuthToken" />
+        </div>
+        <div class="col-md-9">
+            <nop-editor asp-for="CommonConfigModel.ScheduleTaskAuthToken" html-attributes="@(new { value = Model.CommonConfigModel.ScheduleTaskAuthToken })" />
+            <span asp-validation-for="CommonConfigModel.ScheduleTaskAuthToken"></span>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
             <nop-label asp-for="CommonConfigModel.StaticFilesCacheControl" />
         </div>
         <div class="col-md-9">
