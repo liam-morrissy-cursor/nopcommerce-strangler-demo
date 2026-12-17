@@ -14,6 +14,10 @@
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="elFinder.NetCore" Version="1.6.0" />
+    <!--Pin transitive SixLabors.ImageSharp (via elFinder.NetCore) past 3.1.12 (CVE-2026-106118 and related; fixed in 3.2.0+). Exclude build assets to match elFinder's dependency exclude and avoid Six Labors license MSBuild checks on this override.-->
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1">
+      <ExcludeAssets>build;analyzers</ExcludeAssets>
+    </PackageReference>
     <PackageReference Include="Google.Apis.Auth" Version="1.76.0" />
     <!--Do not remove this reference. HarfBuzzSharp.NativeAssets.Linux library need for properly work SkiaSharp.HarfBuzz on the UNIX system-->
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.1.201" />
