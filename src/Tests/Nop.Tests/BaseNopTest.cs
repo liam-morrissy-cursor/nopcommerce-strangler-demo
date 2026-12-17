@@ -397,6 +397,7 @@ public partial class BaseNopTest
         services.AddTransient<ITopicService, TopicService>();
         services.AddTransient<IDateTimeHelper, DateTimeHelper>();
         services.AddTransient<IScheduleTaskService, ScheduleTaskService>();
+        services.AddTransient<IScheduleTaskAuthService, ScheduleTaskAuthService>();
         services.AddTransient<IExportManager, ExportManager>();
         services.AddTransient<IImportManager, ImportManager>();
         services.AddTransient<IPdfService, PdfService>();

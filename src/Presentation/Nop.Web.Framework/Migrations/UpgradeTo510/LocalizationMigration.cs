@@ -36,7 +36,8 @@ public class LocalizationMigration : MigrationBase
 
         this.AddOrUpdateLocaleResource(new Dictionary<string, string>
         {
-            
+            ["Admin.Configuration.AppSettings.Common.ScheduleTaskAuthToken"] = "Schedule task auth token",
+            ["Admin.Configuration.AppSettings.Common.ScheduleTaskAuthToken.Hint"] = "Shared secret sent by the task scheduler when calling /scheduletask/runtask. Leave empty to derive a secret from the store encryption key. Remote callers without this token are rejected (loopback requests remain allowed).",
         });
 
         #endregion

@@ -67,9 +67,13 @@ public partial class TaskScheduler : ITaskScheduler
         var scheduleTaskUrl = $"{store.Url.TrimEnd('/')}/{NopTaskDefaults.ScheduleTaskPath}";
         var timeout = _appSettings.Get<CommonConfig>().ScheduleTaskRunTimeout;
 
+        var scheduleTaskAuthService = scope.ServiceProvider.GetService<IScheduleTaskAuthService>()
+            ?? throw new NullReferenceException($"Can't get {nameof(IScheduleTaskAuthService)} implementation from the scope");
+        var scheduleTaskAuthToken = await scheduleTaskAuthService.GetSharedSecretAsync();
+
         foreach (var scheduleTask in scheduleTasks)
         {
-            var taskThread = new TaskThread(scheduleTask, scheduleTaskUrl, timeout)
+            var taskThread = new TaskThread(scheduleTask, scheduleTaskUrl, timeout, scheduleTaskAuthToken)
             {
                 Seconds = scheduleTask.Seconds
             };
@@ -158,6 +162,7 @@ public partial class TaskScheduler : ITaskScheduler
 
         protected readonly string _scheduleTaskUrl;
         protected readonly ScheduleTask _scheduleTask;
+        protected readonly string _scheduleTaskAuthToken;
         protected readonly int? _timeout;
         protected bool _disposed;
         protected readonly CancellationTokenSource _cancellationToken;
@@ -166,11 +171,12 @@ public partial class TaskScheduler : ITaskScheduler
 
         #region Ctor
 
-        public TaskThread(ScheduleTask task, string scheduleTaskUrl, int? timeout)
+        public TaskThread(ScheduleTask task, string scheduleTaskUrl, int? timeout, string scheduleTaskAuthToken = null)
         {
             _scheduleTaskUrl = scheduleTaskUrl;
             _scheduleTask = task;
             _timeout = timeout;
+            _scheduleTaskAuthToken = scheduleTaskAuthToken;
             IsStarted = false;
             _cancellationToken = new CancellationTokenSource();
             
@@ -203,7 +209,11 @@ public partial class TaskScheduler : ITaskScheduler
 
                 //send post data
                 var data = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("taskType", _scheduleTask.Type) });
-                await client.PostAsync(_scheduleTaskUrl, data);
+                using var request = new HttpRequestMessage(HttpMethod.Post, _scheduleTaskUrl) { Content = data };
+                if (!string.IsNullOrEmpty(_scheduleTaskAuthToken))
+                    request.Headers.TryAddWithoutValidation(NopTaskDefaults.ScheduleTaskTokenHeaderName, _scheduleTaskAuthToken);
+
+                await client.SendAsync(request);
             }
             catch (Exception ex)
             {

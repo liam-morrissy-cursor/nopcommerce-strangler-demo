@@ -36,6 +36,12 @@ public partial class CommonConfig : IConfig
     public int? ScheduleTaskRunTimeout { get; protected set; } = null;
 
     /// <summary>
+    /// Shared secret required by the schedule task HTTP callback (<c>/scheduletask/runtask</c>).
+    /// When empty, a secret is derived from the store encryption key. Leave blank to use that fallback.
+    /// </summary>
+    public string ScheduleTaskAuthToken { get; protected set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets a value of "Cache-Control" header value for static content (in seconds)
     /// </summary>
     public string StaticFilesCacheControl { get; protected set; } = "public,max-age=31536000";
