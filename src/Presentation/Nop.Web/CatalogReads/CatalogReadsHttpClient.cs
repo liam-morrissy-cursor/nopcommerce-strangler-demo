@@ -51,7 +51,13 @@ public partial class CatalogReadsHttpClient
         var query = FormattableString.Invariant(
             $"storeId={request.StoreId}&roleIds={roleIds}&ignoreAcl={(request.IgnoreAcl ? "true" : "false")}&languageId={request.LanguageId}&culture={Uri.EscapeDataString(request.Culture)}&limit={request.Limit}");
 
-        using var response = await _httpClient.GetAsync(new Uri(serviceUri, $"/api/catalog/product-tags?{query}"));
+        // Relative path must not start with '/' or Uri combination replaces the base path
+        // (e.g. http://host/v1/ + /api/... => http://host/api/...). Trailing slash on the
+        // base keeps the last segment as a directory so api/... appends under it.
+        var baseUri = serviceUri.AbsoluteUri.EndsWith('/')
+            ? serviceUri
+            : new Uri(serviceUri.AbsoluteUri + "/", UriKind.Absolute);
+        using var response = await _httpClient.GetAsync(new Uri(baseUri, $"api/catalog/product-tags?{query}"));
         response.EnsureSuccessStatusCode();
 
         var body = await response.Content.ReadAsStringAsync();
